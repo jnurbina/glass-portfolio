@@ -112,7 +112,6 @@
   background:
     radial-gradient(closest-side, rgba(0, 222, 254, 0.22), rgba(0, 222, 254, 0.06) 55%, transparent),
     radial-gradient(closest-side, rgba(0, 222, 254, 0.14), transparent) center / 100% 12% no-repeat;
-  filter: blur(18px);
   mix-blend-mode: screen;
 }
 
@@ -143,7 +142,6 @@
   height: 18%;
   background: radial-gradient(60% 50% at var(--emblem-x) 50%, rgba(80, 160, 200, 0.28), transparent 70%),
     linear-gradient(to bottom, transparent, rgba(27, 69, 96, 0.55) 50%, transparent);
-  filter: blur(8px);
   transform: translate3d(calc(var(--px) * -10px), 0, 0);
 }
 
@@ -178,7 +176,6 @@
   height: calc(var(--emblem-size) * 1.5);
   translate: -50% 0;
   background: radial-gradient(50% 45% at 50% 0%, rgba(0, 222, 254, 0.2), transparent 75%);
-  filter: blur(14px);
   mix-blend-mode: screen;
   transform: translate3d(calc(var(--px) * -16px), 0, 0);
 }
@@ -192,7 +189,6 @@
   background:
     radial-gradient(40% 35% at 25% 50%, rgba(120, 170, 200, 0.10), transparent 70%),
     radial-gradient(35% 30% at 70% 45%, rgba(120, 170, 200, 0.08), transparent 70%);
-  filter: blur(20px);
   transform: translate3d(calc(var(--px) * -18px), 0, 0);
 }
 
@@ -234,7 +230,7 @@
   to { translate: 4% 0; }
 }
 @keyframes surface {
-  from { opacity: 0; filter: saturate(0.2) contrast(0.6) brightness(0.7) blur(6px); }
+  from { opacity: 0.18; filter: saturate(0.2) contrast(0.6) brightness(0.7) blur(4px); }
 }
 @keyframes bloom {
   from { opacity: 0; }
@@ -249,7 +245,7 @@
   transform: translate3d(calc(var(--px) * 6px), calc(var(--py) * 4px), 0);
 }
 .copy p,
-.copy a,
+.copy a:not(.primary),
 .copy button {
   text-shadow: 0 1px 18px rgba(2, 4, 10, 0.9);
 }
@@ -326,9 +322,9 @@
   box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px var(--cyan);
 }
 .fileType {
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.85em;
-  opacity: 0.65;
+  color: #0a3442;
 }
 
 .profiles {

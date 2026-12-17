@@ -24,7 +24,7 @@ export default function RecruiterHero() {
         <div className={s.far}>
           <div className={s.halo} />
           <div className={s.emblem}>
-            <LaughingManMark intro faceSpin={false} decorative pathId="heroRing" className={s.emblemSvg} />
+            <LaughingManMark faceSpin={false} decorative pathId="heroRing" className={s.emblemSvg} />
           </div>
         </div>
         <div className={s.horizonHaze} />
