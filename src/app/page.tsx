@@ -1,8 +1,6 @@
-"use client";
-
-import React from 'react';
-import MainView from '@/components/MainView';
+import ImmersiveGate from '@/components/landing/ImmersiveGate';
+import RecruiterHero from '@/components/landing/RecruiterHero';
 
 export default function Home() {
-  return <MainView />;
+  return <ImmersiveGate hero={<RecruiterHero />} />;
 }

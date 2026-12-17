@@ -297,3 +297,9 @@
     @apply bg-background text-foreground;
   }
 }
+/* Laughing Man ring mark */
+.lm-spin-cw { animation: spin-clockwise 20s linear infinite; }
+.lm-spin-ccw { animation: spin-counter-clockwise 15s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lm-spin-cw, .lm-spin-ccw { animation: none; }
+}
