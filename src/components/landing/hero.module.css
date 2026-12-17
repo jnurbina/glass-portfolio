@@ -153,6 +153,8 @@
   bottom: -30%;
   perspective: 380px;
   perspective-origin: var(--emblem-x) 0%;
+  /* Opaque ground: whatever sits below the horizon is hidden behind it. */
+  background: linear-gradient(to bottom, #12324a 0%, #08172a 6%, #050c19 30%, #03060d 100%);
   transform: translate3d(calc(var(--px) * -26px), calc(var(--py) * -6px), 0);
 }
 .grid {
@@ -234,6 +236,40 @@
 }
 @keyframes bloom {
   from { opacity: 0; }
+}
+
+/* Desktop: the emblem is vast but very far, like a planet rising behind the
+   horizon. Bigger means more air between us and it, so it's hazier, flatter and
+   bluer, it moves even less with the pointer, and its lower part is hidden
+   behind the ground. Overflowing the viewport is intended. */
+@media (min-width: 1200px) {
+  .hero {
+    --horizon: 66%;
+    --emblem-x: 76%;
+    --emblem-size: min(118vmin, 1180px);
+  }
+  .far {
+    transform: translate3d(calc(var(--px) * -3px), calc(var(--py) * -2px), 0);
+  }
+  .emblem {
+    bottom: calc(var(--emblem-size) * -0.3);
+    filter: saturate(0.45) contrast(0.7) brightness(0.85) blur(1.2px)
+      drop-shadow(0 0 40px rgba(0, 222, 254, 0.3));
+    opacity: 0.42;
+  }
+  .halo {
+    top: calc(var(--emblem-size) * -0.2);
+    width: calc(var(--emblem-size) * 2.2);
+    height: calc(var(--emblem-size) * 1.3);
+  }
+  .spill {
+    width: calc(var(--emblem-size) * 1.3);
+    height: calc(var(--emblem-size) * 0.5);
+  }
+  .horizonHaze {
+    top: calc(var(--horizon) - 14%);
+    height: 24%;
+  }
 }
 
 /* ---------- Copy ---------- */
@@ -441,6 +477,14 @@
   }
   .name {
     font-size: clamp(4rem, 19vw, 6rem);
+  }
+  /* Small emblem: lift it clear of the horizon haze so it reads as a distant moon. */
+  .emblem {
+    bottom: calc(var(--emblem-size) * 0.45);
+  }
+  .horizonHaze {
+    top: calc(var(--horizon) - 5%);
+    height: 10%;
   }
   .role {
     margin-top: 1.1rem;

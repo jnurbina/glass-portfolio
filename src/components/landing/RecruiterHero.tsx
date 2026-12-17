@@ -27,10 +27,11 @@ export default function RecruiterHero() {
             <LaughingManMark faceSpin={false} decorative pathId="heroRing" className={s.emblemSvg} />
           </div>
         </div>
-        <div className={s.horizonHaze} />
         <div className={s.floor}>
           <div className={s.grid} />
         </div>
+        {/* Above the ground so it softens the horizon line and veils the emblem's base. */}
+        <div className={s.horizonHaze} />
         <div className={s.spill} />
         <div className={s.fog} />
         <div className={s.vignette} />

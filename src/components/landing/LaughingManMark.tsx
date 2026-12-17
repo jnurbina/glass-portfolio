@@ -19,9 +19,14 @@ import QUOTES from '@/content/laughing-man-quotes.json';
 
 const CX = 512;
 const CY = 512;
-// Face artwork is centred on (512, 512): the head reads as a ~185-unit circle, and
+// Face artwork: the head reads as a ~180-unit circle, and
 // the ear/brim reach ~212 units out (measured with getBBox).
-const HEAD_R = 185;
+const HEAD_R = 180;
+// The ear (left) and brim (right) make the artwork's bounding box lopsided, so its
+// head isn't at (512, 512). Least-squares circle fit of the head outline puts the
+// true head centre at (518.4, 513.9); we centre *that* on the ring.
+const HEAD_CX = 518.4;
+const HEAD_CY = 513.9;
 const FACE_REACH = 212;
 const FONT = 46; // ring type size, SVG units
 const TRACK_EM = 0.08;
@@ -155,7 +160,7 @@ export default function LaughingManMark({
       </g>
 
       <g className={faceSpin ? 'lm-face lm-face-spin' : 'lm-face'} style={{ transformOrigin: `${CX}px ${CY}px` }}>
-        <g transform={`translate(${CX} ${CY}) scale(${scale}) translate(${-CX} ${-CY})`}>
+        <g transform={`translate(${CX} ${CY}) scale(${scale}) translate(${-HEAD_CX} ${-HEAD_CY})`}>
           <g>
             <path transform="translate(301.5 326.8) scale(0.8)" fill="#00defe" fillRule="evenodd" />
             <path transform="translate(301.5 326.8) scale(0.8)" fill="#00defe" fillRule="evenodd"
