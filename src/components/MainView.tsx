@@ -11,6 +11,9 @@ import { useAchievementState } from '@/hooks/use-achievement-state';
 import LaughingMan from './LaughingMan';
 import { MuteButton } from './ui/MuteButton';
 import { ViewMode } from '@/lib/view-types';
+import { AchievementProvider } from '@/hooks/use-achievement-state';
+import { ConvexClientProvider } from './ConvexClientProvider';
+import { Toaster } from './ui/sonner';
 
 const ThreeCanvas = dynamic(() => import('./ThreeCanvas.client'), { ssr: false });
 
@@ -22,7 +25,7 @@ const menuItems = [
   { title: '[ For You ]', action: 'foryou' },
 ];
 
-export default function MainView() {
+function MainViewInner({ autoEnter = false }: { autoEnter?: boolean }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [assetsReady, setAssetsReady] = useState(false);
   const [showLogo, setShowLogo] = useState(false);
@@ -129,7 +132,14 @@ export default function MainView() {
   
     return (
       <div style={{ width: '100vw', height: '100vh' }}>
-        <LaughingMan loading={!assetsReady} onLoadComplete={handleEnterClick} />
+        <LaughingMan loading={!assetsReady} onLoadComplete={handleEnterClick} autoEnter={autoEnter} />
+
+        <a
+          href="/quick"
+          className="fixed top-4 left-4 z-[10000] rounded-md border border-cyan-500/40 bg-black/60 px-3 py-1.5 font-mono text-xs uppercase tracking-widest text-cyan-300 backdrop-blur hover:bg-cyan-500/20 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+        >
+          Skip intro · Quick view
+        </a>
         
         <ThreeCanvasProvider>
           <ThreeCanvas
@@ -149,3 +159,14 @@ export default function MainView() {
       </div>
     );
   }
+
+export default function MainView({ autoEnter = false }: { autoEnter?: boolean }) {
+  return (
+    <ConvexClientProvider>
+      <AchievementProvider>
+        <MainViewInner autoEnter={autoEnter} />
+        <Toaster />
+      </AchievementProvider>
+    </ConvexClientProvider>
+  );
+}

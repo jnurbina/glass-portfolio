@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/inter';
 import './globals.css';
-import { AchievementProvider } from '@/hooks/use-achievement-state';
-import { Toaster } from '@/components/ui/sonner';
-import { ConvexClientProvider } from '@/components/ConvexClientProvider';
 import { SITE_URL, person, contact } from '@/content/site';
 
 const title = `${person.name} — ${person.shortTitle}`;
@@ -77,12 +74,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        <ConvexClientProvider>
-          <AchievementProvider>
-            {children}
-            <Toaster />
-          </AchievementProvider>
-        </ConvexClientProvider>
+        {children}
       </body>
     </html>
   );
