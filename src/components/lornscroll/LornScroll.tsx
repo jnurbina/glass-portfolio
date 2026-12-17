@@ -39,21 +39,21 @@ const NPC_INTERACT_RANGE = 80;
 
 interface DialogLine { speaker: string; text: string; color: string; }
 const NPC1_DIALOG: DialogLine[] = [
-  { speaker: 'Dosc', text: 'Sup', color: '#ff4444' },
+  { speaker: 'Jathan', text: 'Sup', color: '#ff4444' },
   { speaker: 'ToasterBot', text: "Sup i already know you're testing if i reply, so yup here i am", color: '#ffaa00' },
-  { speaker: 'Dosc', text: '...fair enough', color: '#ff4444' },
+  { speaker: 'Jathan', text: '...fair enough', color: '#ff4444' },
 ];
 const KARL_DIALOG: DialogLine[] = [
-  { speaker: 'Dosc', text: 'You good bro?', color: '#ff4444' },
+  { speaker: 'Jathan', text: 'You good bro?', color: '#ff4444' },
   { speaker: 'Karl', text: '*tumbles aggressively*', color: '#66ccff' },
-  { speaker: 'Dosc', text: 'I\'ll take that as a yes', color: '#ff4444' },
+  { speaker: 'Jathan', text: 'I\'ll take that as a yes', color: '#ff4444' },
 ];
 const JATHAN_DIALOG: DialogLine[] = [
-  { speaker: 'Dosc', text: 'Sick poi', color: '#ff4444' },
+  { speaker: 'Jathan', text: 'Sick poi', color: '#ff4444' },
   { speaker: 'Jathan Names', text: 'Thanks, I\'ve been practicing since before time was invented', color: '#ff8844' },
-  { speaker: 'Dosc', text: '...what', color: '#ff4444' },
+  { speaker: 'Jathan', text: '...what', color: '#ff4444' },
 ];
-const NOTHING_DIALOG: DialogLine[] = [{ speaker: 'Dosc', text: "Nothing's here...", color: '#ff4444' }];
+const NOTHING_DIALOG: DialogLine[] = [{ speaker: 'Jathan', text: "Nothing's here...", color: '#ff4444' }];
 
 // Debug component with NPC selector, X/Y nudge, scale, and patrol controls
 interface NpcDebugRef {
@@ -356,7 +356,7 @@ export default function LornScroll({ onClose }: LornScrollProps) {
         }
       }
 
-      if (!ftuShown) { ftuTimer += dt; if (ftuTimer > 1000) { ftuShown = true; startDialog([{ speaker: 'Dosc', text: 'It was a zipadeedoodah kind of day...', color: '#ff4444' }]); } }
+      if (!ftuShown) { ftuTimer += dt; if (ftuTimer > 1000) { ftuShown = true; startDialog([{ speaker: 'Jathan', text: 'It was a zipadeedoodah kind of day...', color: '#ff4444' }]); } }
 
       const targetCameraX = avatarWorldX - CANVAS_W / 3;
       cameraX = Math.max(0, targetCameraX);
