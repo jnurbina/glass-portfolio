@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import '@fontsource-variable/inter';
 import './globals.css';
 import { AchievementProvider } from '@/hooks/use-achievement-state';
 import { Toaster } from '@/components/ui/sonner';
@@ -17,9 +17,6 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-// Instantiate the font
-const inter = Inter({ subsets: ['latin'] });
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body style={{ fontFamily: "'Inter Variable', system-ui, sans-serif" }}>
         <ConvexClientProvider>
           <AchievementProvider>
             {children}
