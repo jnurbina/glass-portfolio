@@ -66,7 +66,7 @@ export default function RecruiterHero() {
               Skip intro · Quick view →
             </Link>
           </div>
-          <p className="mt-3 text-xs text-white/40">Interactive WebGL portfolio with achievements.</p>
+          <p className="mt-3 text-xs text-white/40">Interactive WebGL portfolio with achievements. Sound stays off until you turn it on.</p>
         </section>
 
         <div className="order-1 flex justify-center md:order-2">

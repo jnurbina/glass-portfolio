@@ -1,5 +1,4 @@
 import { Howl, Howler } from 'howler';
-import { loadingProgress } from '@/lib/loading-progress';
 
 type SoundMap = {
   [key: string]: any;
@@ -11,11 +10,27 @@ class AudioEngine {
   private masterGain: GainNode | null = null;
   private sounds: SoundMap = {};
   private isInitialized = false;
-  private isMuted = false;
+  // Sound is OFF by default. The visitor's choice is remembered.
+  private isMuted = true;
+  private loadPromise: Promise<void> | null = null;
+  private listeners = new Set<(muted: boolean) => void>();
   private sfxVolume = 0.1;
   private bgmVolume = 0.1;
 
-  private constructor() {}
+  private constructor() {
+    if (typeof window !== 'undefined') {
+      try {
+        this.isMuted = window.localStorage.getItem('soundEnabled') !== '1';
+      } catch {
+        /* storage unavailable: stay muted */
+      }
+    }
+  }
+
+  public subscribe(fn: (muted: boolean) => void) {
+    this.listeners.add(fn);
+    return () => { this.listeners.delete(fn); };
+  }
 
   public static getInstance(): AudioEngine {
     if (!AudioEngine.instance) {
@@ -48,47 +63,72 @@ class AudioEngine {
     this.isInitialized = true;
   }
 
-  public async load(): Promise<void> {
-    loadingProgress.begin('audio-bg', 'Loading background music');
+  /**
+   * Fetch audio. Never called during the initial load: only after the visitor
+   * turns sound on, so nothing audio-related blocks first paint or the loader.
+   * BGM streams (html5) instead of downloading the whole file first.
+   */
+  public load(): Promise<void> {
+    if (this.loadPromise) return this.loadPromise;
     this.init();
 
-    // Define sounds if not already defined (idempotent)
-    if (Object.keys(this.sounds).length === 0) {
-        this.sounds['background'] = new Howl({
-            src: ['https://bizi8uwyyyejujyu.public.blob.vercel-storage.com/portfolio/landingPage.wav'],
-            loop: true,
-            volume: 0,
-            preload: true,
-        });
-        this.sounds['hover'] = new Howl({
-            src: ['/sfxInputBlur.wav'],
-            volume: this.sfxVolume,
-            preload: true,
-        });
-        this.sounds['select'] = new Howl({
-            src: ['/sfxInputSelect.wav'],
-            volume: this.sfxVolume,
-            preload: true,
-        });
-    }
-
-    loadingProgress.complete('audio-bg');
-    loadingProgress.begin('audio-sfx', 'Loading sound effects');
-
-    // Wait for all sounds to load
-    const loadPromises = Object.values(this.sounds).map(sound => {
-        return new Promise<void>((resolve) => {
-            if (sound.state() === 'loaded') {
-                resolve();
-            } else {
-                sound.once('load', () => resolve());
-                sound.once('loaderror', () => resolve()); // Resolve on error too to avoid blocking
-            }
-        });
+    this.sounds['background'] = new Howl({
+      src: ['/audio/bgm.webm', '/audio/bgm.mp3'],
+      html5: true,
+      loop: true,
+      volume: 0,
+      preload: 'metadata',
     });
+    this.sounds['hover'] = new Howl({ src: ['/sfxInputBlur.wav'], volume: this.sfxVolume });
+    this.sounds['select'] = new Howl({ src: ['/sfxInputSelect.wav'], volume: this.sfxVolume });
 
-    await Promise.all(loadPromises);
-    loadingProgress.complete('audio-sfx');
+    const sfx = [this.sounds['hover'], this.sounds['select']].map(
+      (sound) =>
+        new Promise<void>((resolve) => {
+          if (sound.state() === 'loaded') return resolve();
+          sound.once('load', () => resolve());
+          sound.once('loaderror', () => resolve());
+        }),
+    );
+    this.loadPromise = Promise.all(sfx).then(() => undefined);
+    return this.loadPromise;
+  }
+
+  /** Call from a user gesture. Turns sound on, loads audio if needed, starts BGM. */
+  public async enable() {
+    this.isMuted = false;
+    this.persist();
+    Howler.mute(false);
+    if (this.masterGain && this.audioContext) {
+      this.masterGain.gain.setValueAtTime(1, this.audioContext.currentTime);
+    }
+    this.emit();
+    const loading = this.load();
+    this.audioContext?.resume();
+    this.play('background', true); // streams; doesn't need to wait for SFX
+    await loading;
+  }
+
+  public disable() {
+    this.isMuted = true;
+    this.persist();
+    if (this.masterGain && this.audioContext) {
+      this.masterGain.gain.setValueAtTime(0, this.audioContext.currentTime);
+    }
+    Howler.mute(true);
+    this.emit();
+  }
+
+  private persist() {
+    try {
+      window.localStorage.setItem('soundEnabled', this.isMuted ? '0' : '1');
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private emit() {
+    this.listeners.forEach((fn) => fn(this.isMuted));
   }
 
   public play(sound: string, fadein: boolean = false) {
@@ -128,11 +168,8 @@ class AudioEngine {
   }
 
   public toggleMute() {
-    this.isMuted = !this.isMuted;
-    if (this.masterGain && this.audioContext) {
-      this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 1, this.audioContext.currentTime);
-    }
-    Howler.mute(this.isMuted);
+    if (this.isMuted) void this.enable();
+    else this.disable();
   }
 
   public getIsMuted() {

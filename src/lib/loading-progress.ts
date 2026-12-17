@@ -12,8 +12,6 @@ const PHASES = [
   { key: 'renderer', label: 'Preparing 3D renderer', weight: 10 },
   { key: 'skybox', label: 'Loading skybox texture', weight: 15 },
   { key: 'scene', label: 'Building scene geometry', weight: 15 },
-  { key: 'audio-bg', label: 'Loading background music', weight: 20 },
-  { key: 'audio-sfx', label: 'Loading sound effects', weight: 15 },
   { key: 'shaders', label: 'Compiling shaders', weight: 10 },
   { key: 'finalize', label: 'Finalizing', weight: 10 },
 ];
