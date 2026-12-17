@@ -33,30 +33,211 @@
   overflow: visible;
 }
 
-/* ---------- Emblem ---------- */
+/* ---------- Environment ----------
+   Depth cues, far to near:
+   - atmospheric perspective: distant things lose contrast and saturation and
+     shift toward the haze colour (the emblem, stars and far grid);
+   - light scattering: the emblem's glow blooms into the haze and spills onto the floor;
+   - linear perspective: a floor grid converging on the horizon;
+   - motion parallax: each layer follows the pointer by its own depth factor;
+   - focus: the far plane is slightly soft, the copy is sharp. */
 
-.markLayer {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  right: clamp(1rem, 5vw, 6rem);
-  width: min(78vh, 44vw);
-  aspect-ratio: 1;
-  transform: translate3d(
-    calc(var(--px) * 22px),
-    calc(-50% + var(--py) * 16px - var(--sy) * 0.2px),
-    0
-  );
-  will-change: transform;
+.hero {
+  --horizon: 62%;
+  --emblem-x: 71%;
+  --emblem-size: clamp(140px, 21vmin, 250px);
+  --haze: #10283d;
+  --haze-light: #1b4560;
 }
 
-.markGlow {
+.scene {
   position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 222, 254, 0.16) 0%, rgba(11, 26, 51, 0.5) 45%, transparent 70%);
-  filter: blur(30px);
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
+}
+.scene > * {
+  position: absolute;
+}
+
+.sky {
+  inset: -5%;
+  background: linear-gradient(
+    to bottom,
+    #02040b 0%,
+    #050b1a calc(var(--horizon) - 34%),
+    var(--haze) calc(var(--horizon) - 3%),
+    var(--haze-light) var(--horizon),
+    #07111f calc(var(--horizon) + 4%),
+    #03060d 100%
+  );
+}
+
+/* A few stars, extinguished by the atmosphere as they near the horizon. */
+.stars {
+  inset: -5% -5% calc(100% - var(--horizon) + 6%) -5%;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(234, 241, 245, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 27% 42%, rgba(234, 241, 245, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 41% 12%, rgba(234, 241, 245, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 58% 30%, rgba(234, 241, 245, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 66% 8%, rgba(234, 241, 245, 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 83% 24%, rgba(234, 241, 245, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 92% 46%, rgba(234, 241, 245, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 6% 58%, rgba(234, 241, 245, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 36% 66%, rgba(234, 241, 245, 0.3), transparent 60%),
+    radial-gradient(1px 1px at 76% 62%, rgba(234, 241, 245, 0.3), transparent 60%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  transform: translate3d(calc(var(--px) * -3px), calc(var(--py) * -2px), 0);
+}
+
+/* The far plane: emblem sitting just above the horizon, miles out. */
+.far {
+  left: var(--emblem-x);
+  top: var(--horizon);
+  width: 0;
+  height: 0;
+  transform: translate3d(calc(var(--px) * -7px), calc(var(--py) * -4px - var(--sy) * 0.05px), 0);
+}
+
+/* Glow scattered by the air around a distant light source. */
+.halo {
+  left: 0;
+  top: calc(var(--emblem-size) * -0.62);
+  width: calc(var(--emblem-size) * 4.2);
+  height: calc(var(--emblem-size) * 2.4);
+  translate: -50% -50%;
+  background:
+    radial-gradient(closest-side, rgba(0, 222, 254, 0.22), rgba(0, 222, 254, 0.06) 55%, transparent),
+    radial-gradient(closest-side, rgba(0, 222, 254, 0.14), transparent) center / 100% 12% no-repeat;
+  filter: blur(18px);
+  mix-blend-mode: screen;
+}
+
+.emblem {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--emblem-size) * 0.12);
+  width: var(--emblem-size);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  /* Atmospheric perspective: desaturated, lower contrast, slightly soft, blue-shifted. */
+  filter: saturate(0.55) contrast(0.82) brightness(0.92) blur(0.6px)
+    drop-shadow(0 0 18px rgba(0, 222, 254, 0.35));
+  opacity: 0.72;
+}
+.emblemSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A band of brighter haze along the horizon that the emblem's base sinks into. */
+.horizonHaze {
+  left: -10%;
+  right: -10%;
+  top: calc(var(--horizon) - 9%);
+  height: 18%;
+  background: radial-gradient(60% 50% at var(--emblem-x) 50%, rgba(80, 160, 200, 0.28), transparent 70%),
+    linear-gradient(to bottom, transparent, rgba(27, 69, 96, 0.55) 50%, transparent);
+  filter: blur(8px);
+  transform: translate3d(calc(var(--px) * -10px), 0, 0);
+}
+
+/* Floor: a grid in perspective, fading into the haze with distance. */
+.floor {
+  left: -40%;
+  right: -40%;
+  top: var(--horizon);
+  bottom: -30%;
+  perspective: 380px;
+  perspective-origin: var(--emblem-x) 0%;
+  transform: translate3d(calc(var(--px) * -26px), calc(var(--py) * -6px), 0);
+}
+.grid {
+  position: absolute;
+  inset: 0 0 -60% 0;
+  transform-origin: 50% 0;
+  transform: rotateX(78deg);
+  background-image:
+    linear-gradient(to right, rgba(0, 222, 254, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 222, 254, 0.28) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.25) 8%, #000 55%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.25) 8%, #000 55%);
+}
+
+/* The emblem's light reflected on the floor below it. */
+.spill {
+  left: var(--emblem-x);
+  top: var(--horizon);
+  width: calc(var(--emblem-size) * 1.6);
+  height: calc(var(--emblem-size) * 1.5);
+  translate: -50% 0;
+  background: radial-gradient(50% 45% at 50% 0%, rgba(0, 222, 254, 0.2), transparent 75%);
+  filter: blur(14px);
+  mix-blend-mode: screen;
+  transform: translate3d(calc(var(--px) * -16px), 0, 0);
+}
+
+/* Slow-moving banks of low fog between the viewer and the horizon. */
+.fog {
+  left: -30%;
+  right: -30%;
+  top: calc(var(--horizon) - 14%);
+  height: 40%;
+  background:
+    radial-gradient(40% 35% at 25% 50%, rgba(120, 170, 200, 0.10), transparent 70%),
+    radial-gradient(35% 30% at 70% 45%, rgba(120, 170, 200, 0.08), transparent 70%);
+  filter: blur(20px);
+  transform: translate3d(calc(var(--px) * -18px), 0, 0);
+}
+
+.vignette {
+  inset: 0;
+  background: radial-gradient(120% 90% at 40% 45%, transparent 55%, rgba(2, 4, 10, 0.75) 100%);
+}
+
+/* Film grain: breaks up gradient banding and gives the air some texture. */
+.grain {
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid {
+    animation: crawl 14s linear infinite;
+  }
+  .fog {
+    animation: drift 70s ease-in-out infinite alternate;
+  }
+  /* One orchestrated arrival: the emblem resolves out of the fog as the name rises. */
+  .hero:not(.static) .emblem {
+    animation: surface 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero:not(.static) .halo,
+  .hero:not(.static) .spill {
+    animation: bloom 2.8s ease-out both;
+  }
+}
+
+@keyframes crawl {
+  to { background-position: 0 64px; }
+}
+@keyframes drift {
+  from { translate: -4% 0; }
+  to { translate: 4% 0; }
+}
+@keyframes surface {
+  from { opacity: 0; filter: saturate(0.2) contrast(0.6) brightness(0.7) blur(6px); }
+}
+@keyframes bloom {
+  from { opacity: 0; }
 }
 
 /* ---------- Copy ---------- */
@@ -65,7 +246,12 @@
   position: relative;
   z-index: 1;
   max-width: 44rem;
-  transform: translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0);
+  transform: translate3d(calc(var(--px) * 6px), calc(var(--py) * 4px), 0);
+}
+.copy p,
+.copy a,
+.copy button {
+  text-shadow: 0 1px 18px rgba(2, 4, 10, 0.9);
 }
 
 .name {
@@ -250,8 +436,11 @@
 
 @media (max-width: 767px) {
   .hero {
-    align-items: flex-start;
-    padding-top: 60vw;
+    --horizon: 30%;
+    --emblem-x: 70%;
+    --emblem-size: 30vw;
+    align-items: flex-end;
+    padding-top: 36vh;
     padding-bottom: 2.5rem;
   }
   .name {
@@ -259,12 +448,6 @@
   }
   .role {
     margin-top: 1.1rem;
-  }
-  .markLayer {
-    top: 4vw;
-    right: 5vw;
-    width: 54vw;
-    transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px - var(--sy) * 0.25px), 0);
   }
   .actions {
     margin-top: 1.75rem;
@@ -286,9 +469,10 @@
   .name {
     font-size: clamp(5rem, 12.5vw, 9rem);
   }
-  .markLayer {
-    width: min(64vh, 36vw);
-    right: 4vw;
+  .hero {
+    --horizon: 66%;
+    --emblem-x: 76%;
+    --emblem-size: clamp(130px, 20vmin, 220px);
   }
 }
 
@@ -320,16 +504,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .markLayer,
+  .scene > *,
   .copy {
-    transform: none;
-  }
-  .markLayer {
-    transform: translateY(-50%);
-  }
-}
-@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
-  .markLayer {
     transform: none;
   }
 }

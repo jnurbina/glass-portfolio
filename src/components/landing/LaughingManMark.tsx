@@ -56,6 +56,8 @@ export interface LaughingManMarkProps {
   intro?: boolean;
   /** Counter-rotate the face (the original loader motion). */
   faceSpin?: boolean;
+  /** Purely decorative (background use): hidden from assistive tech. */
+  decorative?: boolean;
 }
 
 export default function LaughingManMark({
@@ -65,6 +67,7 @@ export default function LaughingManMark({
   pathId = 'lmRingPath',
   intro = false,
   faceSpin = true,
+  decorative = false,
 }: LaughingManMarkProps) {
   const [sentence, setSentence] = useState(quote ?? QUOTES[0]);
   useEffect(() => {
@@ -108,8 +111,9 @@ export default function LaughingManMark({
       viewBox={viewBox}
       className={['lm-mark', intro ? 'lm-intro' : '', className].filter(Boolean).join(' ')}
       style={style}
-      role="img"
-      aria-label={`Laughing Man emblem. The ring reads: ${sentence}`}
+      {...(decorative
+        ? { 'aria-hidden': true, focusable: false }
+        : { role: 'img', 'aria-label': `Emblem. The ring reads: ${sentence}` })}
     >
       <defs>
         <path id={pathId} d={ringPath} fill="none" />
@@ -130,7 +134,6 @@ export default function LaughingManMark({
       </text>
 
       <circle className="lm-ring-outer" cx={CX} cy={CY} r={rOuter} pathLength={1} fill="none" stroke="#00defe" strokeWidth={9} />
-      <circle className="lm-ring-inner" cx={CX} cy={CY} r={rInner} pathLength={1} fill="none" stroke="#00defe" strokeWidth={2} strokeOpacity={0.55} />
 
       <g className="lm-text" style={{ transformOrigin: `${CX}px ${CY}px` }}>
         <text
