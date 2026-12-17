@@ -467,24 +467,40 @@
 /* ---------- Small screens: emblem rides above the name ---------- */
 
 @media (max-width: 767px) {
+  /* Phone: the same planet rising behind the horizon, scaled for a tall screen.
+     It overflows both sides and sits behind the name, so it's kept even fainter. */
   .hero {
-    --horizon: 30%;
-    --emblem-x: 70%;
-    --emblem-size: 30vw;
+    --horizon: 34%;
+    --emblem-x: 64%;
+    --emblem-size: 128vw;
     align-items: flex-end;
-    padding-top: 36vh;
+    padding-top: 30vh;
     padding-bottom: 2.5rem;
   }
   .name {
     font-size: clamp(4rem, 19vw, 6rem);
   }
-  /* Small emblem: lift it clear of the horizon haze so it reads as a distant moon. */
+  .far {
+    transform: translate3d(calc(var(--px) * -2px), calc(var(--py) * -1px - var(--sy) * 0.04px), 0);
+  }
   .emblem {
-    bottom: calc(var(--emblem-size) * 0.45);
+    bottom: calc(var(--emblem-size) * -0.34);
+    filter: saturate(0.45) contrast(0.7) brightness(0.85) blur(0.9px)
+      drop-shadow(0 0 24px rgba(0, 222, 254, 0.3));
+    opacity: 0.36;
+  }
+  .halo {
+    top: calc(var(--emblem-size) * -0.18);
+    width: calc(var(--emblem-size) * 1.9);
+    height: calc(var(--emblem-size) * 1.2);
+  }
+  .spill {
+    width: calc(var(--emblem-size) * 1.2);
+    height: calc(var(--emblem-size) * 0.45);
   }
   .horizonHaze {
-    top: calc(var(--horizon) - 5%);
-    height: 10%;
+    top: calc(var(--horizon) - 7%);
+    height: 14%;
   }
   .role {
     margin-top: 1.1rem;
