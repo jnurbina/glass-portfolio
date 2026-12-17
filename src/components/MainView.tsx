@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import FF7Menu from './FF7Menu';
 import { audioEngine } from '@/lib/audio/audio';
 import { ThreeCanvasProvider } from '@/hooks/use-three-canvas-state';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { useAchievementState } from '@/hooks/use-achievement-state';
 import LaughingMan from './LaughingMan';
 import { MuteButton } from './ui/MuteButton';
@@ -86,7 +86,9 @@ function MainViewInner({ autoEnter = false }: { autoEnter?: boolean }) {
         const handleKeyDown = (e: KeyboardEvent) => {
           resetAfkTimer();
           
-          if (e.key === 'Backspace') {
+          const target = e.target as HTMLElement | null;
+          const isTyping = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+          if (e.key === 'Backspace' && !isTyping) {
              if (activeView === 'game') {
                  // Game handles its own inputs
                  return;
@@ -162,11 +164,13 @@ function MainViewInner({ autoEnter = false }: { autoEnter?: boolean }) {
 
 export default function MainView({ autoEnter = false }: { autoEnter?: boolean }) {
   return (
-    <ConvexClientProvider>
-      <AchievementProvider>
-        <MainViewInner autoEnter={autoEnter} />
-        <Toaster />
-      </AchievementProvider>
-    </ConvexClientProvider>
+    <MotionConfig reducedMotion="user">
+      <ConvexClientProvider>
+        <AchievementProvider>
+          <MainViewInner autoEnter={autoEnter} />
+          <Toaster />
+        </AchievementProvider>
+      </ConvexClientProvider>
+    </MotionConfig>
   );
 }

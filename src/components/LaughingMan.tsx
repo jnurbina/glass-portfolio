@@ -64,10 +64,11 @@ const LaughingMan: React.FC<LaughingManProps> = ({ loading, onLoadComplete, auto
   useEffect(() => {
     if (!waitingForClick || dismissed) return;
     const handleKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
       handleEnter();
     };
-    window.addEventListener('keydown', handleKey, { once: true });
+    window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [waitingForClick, dismissed]);
 
@@ -116,6 +117,8 @@ const LaughingMan: React.FC<LaughingManProps> = ({ loading, onLoadComplete, auto
       >
           {/* Status text */}
           <span
+            role="status"
+            aria-live="polite"
             style={{
               color: waitingForClick && !dismissed ? '#ffffff' : '#00defe',
               fontSize: waitingForClick && !dismissed ? '16px' : '14px',
@@ -127,7 +130,7 @@ const LaughingMan: React.FC<LaughingManProps> = ({ loading, onLoadComplete, auto
               animation: waitingForClick && !dismissed ? 'pulse 1.5s ease-in-out infinite' : 'none',
             }}
           >
-            {waitingForClick && !dismissed ? '▶ CLICK TO ENTER' : progress.detail}
+            {waitingForClick && !dismissed ? '▶ CLICK OR PRESS ENTER' : progress.detail}
           </span>
 
           {/* Progress bar container */}

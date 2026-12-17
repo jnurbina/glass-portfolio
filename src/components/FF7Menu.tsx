@@ -46,7 +46,7 @@ const itemVariants = {
 
 const FF7Menu = ({ menuItems, onSelect, muteButtonRef, isMuteButtonFocused }: FF7MenuProps) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const playHoverSound = () => audioEngine.play('hover');
   const playSelectSound = () => audioEngine.play('select');
@@ -62,28 +62,29 @@ const FF7Menu = ({ menuItems, onSelect, muteButtonRef, isMuteButtonFocused }: FF
     }
   }, [selectedIndex, isMuteButtonFocused]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown') {
-        if (selectedIndex === menuItems.length - 1) {
-          muteButtonRef.current?.focus();
-        } else {
-          setSelectedIndex((prevIndex) => Math.min(prevIndex + 1, menuItems.length - 1));
-          playHoverSound();
-        }
-      } else if (e.key === 'ArrowUp') {
-        setSelectedIndex((prevIndex) => Math.max(prevIndex - 1, 0));
+  // Keyboard nav is scoped to the menu itself (roving tabindex), so arrow keys and
+  // Enter no longer fire while focus is elsewhere on the page.
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (selectedIndex === menuItems.length - 1) {
+        muteButtonRef.current?.focus();
+      } else {
+        setSelectedIndex((i) => Math.min(i + 1, menuItems.length - 1));
         playHoverSound();
-      } else if (e.key === 'Enter') {
-        handleSelect(selectedIndex);
       }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [selectedIndex, menuItems.length, handleSelect, playHoverSound, muteButtonRef]);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((i) => Math.max(i - 1, 0));
+      playHoverSound();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setSelectedIndex(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setSelectedIndex(menuItems.length - 1);
+    }
+  };
 
   return (
     <motion.div
@@ -92,7 +93,7 @@ const FF7Menu = ({ menuItems, onSelect, muteButtonRef, isMuteButtonFocused }: FF
       initial="hidden"
       animate="visible"
     >
-      <div className="flex flex-col items-start pointer-events-auto">
+      <nav aria-label="Main menu" onKeyDown={handleKeyDown} className="flex flex-col items-start pointer-events-auto">
         {menuItems.map((item, index) => (
           <motion.div key={item.title} variants={itemVariants}>
             <LinkItem
@@ -109,7 +110,7 @@ const FF7Menu = ({ menuItems, onSelect, muteButtonRef, isMuteButtonFocused }: FF
             />
           </motion.div>
         ))}
-      </div>
+      </nav>
     </motion.div>
   );
 };
