@@ -10,14 +10,15 @@ interface LinkItemProps {
   onClick: () => void;
 }
 
-const LinkItem = forwardRef<HTMLDivElement, LinkItemProps>(({ title, isSelected, onMouseEnter, onClick }, ref) => {
+const LinkItem = forwardRef<HTMLButtonElement, LinkItemProps>(({ title, isSelected, onMouseEnter, onClick }, ref) => {
   const glowColor = isSelected ? 'rgba(0, 255, 255, 0.8)' : 'rgba(0, 150, 255, 0.7)';
 
   return (
-    <motion.div
+    <motion.button
       ref={ref}
-      tabIndex={0} // Make it focusable
-      className="text-2xl font-display text-white no-underline py-2 cursor-pointer transition-all duration-300 ease-out outline-none text-shadow-glow"
+      type="button"
+      tabIndex={isSelected ? 0 : -1}
+      className="block text-left text-2xl font-display text-white no-underline py-2 cursor-pointer transition-all duration-300 ease-out outline-none text-shadow-glow focus-visible:underline focus-visible:decoration-cyan-300 focus-visible:underline-offset-8"
       style={{
         '--glow-color': glowColor,
       } as React.CSSProperties & { '--glow-color': string }}
@@ -33,10 +34,9 @@ const LinkItem = forwardRef<HTMLDivElement, LinkItemProps>(({ title, isSelected,
       }}
       onMouseEnter={onMouseEnter}
       onClick={onClick}
-      onKeyPress={(e) => e.key === 'Enter' && onClick()}
     >
       {title}
-    </motion.div>
+    </motion.button>
   );
 });
 

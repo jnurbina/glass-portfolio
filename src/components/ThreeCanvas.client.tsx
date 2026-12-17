@@ -26,6 +26,7 @@ import { useAchievementState } from '@/hooks/use-achievement-state';
 import { getWallConfig } from '@/lib/three/constants';
 import { ViewMode } from '@/lib/view-types';
 import { loadingProgress } from '@/lib/loading-progress';
+import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 
 /** Mounted inside <Suspense>: fires once the scene's assets resolved and a frame rendered. */
 const SceneReady = ({ onReady }: { onReady: () => void }) => {
@@ -36,6 +37,28 @@ const SceneReady = ({ onReady }: { onReady: () => void }) => {
             onReady();
         }
     });
+    return null;
+};
+
+/**
+ * In frameloop="demand" (reduced motion), nothing re-renders on its own. Drei <Html>
+ * panes need a few frames to measure and place themselves, so render briefly
+ * whenever the view or viewport changes.
+ */
+const DemandKick = ({ deps }: { deps: unknown[] }) => {
+    const invalidate = useThree((s) => s.invalidate);
+    const size = useThree((s) => s.size);
+    useEffect(() => {
+        let raf = 0;
+        const until = performance.now() + 600;
+        const tick = () => {
+            invalidate();
+            if (performance.now() < until) raf = requestAnimationFrame(tick);
+        };
+        tick();
+        return () => cancelAnimationFrame(raf);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [invalidate, size.width, size.height, ...deps]);
     return null;
 };
 
@@ -64,6 +87,7 @@ const SceneContent = ({ onReady, showLogo, activeView, onCloseView, onNavigate, 
     return (
         <Suspense fallback={null}>
             <SceneReady onReady={onReady} />
+            <DemandKick deps={[activeView, showLogo]} />
             {/* Hide main scene lighting in hinges mode - hinges provides its own */}
             {!isHingesMode && (
                 <>
@@ -115,6 +139,10 @@ export default function ThreeCanvas({ onLoaded, showLogo, activeView, onCloseVie
     const mouseRef = useRef<[number, number]>([0, 0]);
     const motionRef = useRef<[number, number, number]>([0, 0, 0]);
     const hitCount = useRef(0);
+    const reducedMotion = usePrefersReducedMotion();
+    // Interactive experiments (game, cube, hinges) still animate; the ambient scene doesn't.
+    const ambientView = !['game', 'rubiks', 'hinges', 'lornscroll'].includes(activeView);
+    const frameloop = reducedMotion && ambientView ? 'demand' : 'always';
     const { unlockAchievement } = useAchievementState();
 
     useEffect(() => {
@@ -199,7 +227,7 @@ export default function ThreeCanvas({ onLoaded, showLogo, activeView, onCloseVie
                 zIndex: activeView !== 'home' ? 10 : -1,
                 pointerEvents: 'none'
             }}>
-                <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 25], fov: 75 }} frameloop="always" style={{ pointerEvents: 'auto' }}>
+                <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 25], fov: 75 }} frameloop={frameloop} style={{ pointerEvents: 'auto' }}>
                     <SceneContent
                         onReady={handleSceneReady}
                         showLogo={showLogo}

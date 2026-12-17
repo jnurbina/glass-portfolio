@@ -105,6 +105,8 @@ const ExperiencePane = ({ onClose }: PaneProps) => {
             <div className="flex-1 min-h-0 relative flex items-center">
                 {/* Nav Buttons */}
                 <button
+                    type="button"
+                    aria-label="Previous role"
                     onClick={handlePrev}
                     className={`absolute left-0 z-20 ${isDesktop ? 'p-1.5' : 'p-2'} text-cyan-500 hover:text-white transition-colors bg-black/50 rounded-full hover:bg-cyan-900/30 ${isMobile ? '-ml-2' : ''}`}
                 >
@@ -135,6 +137,8 @@ const ExperiencePane = ({ onClose }: PaneProps) => {
                                         interval={3500}
                                         link={currentItem.link}
                                         imageLinks={currentItem.imageLinks}
+                                        altLabels={(currentItem.imageLinkLabels ?? []).map((l) => `${l} — work by Jason Urbina at ${currentItem.company}`)}
+                                        altFallback={`Work by Jason Urbina at ${currentItem.company}`}
                                         onImageChange={setCurrentImageIndex}
                                     />
                                 </div>
@@ -186,6 +190,8 @@ const ExperiencePane = ({ onClose }: PaneProps) => {
                 </div>
 
                 <button
+                    type="button"
+                    aria-label="Next role"
                     onClick={handleNext}
                     className={`absolute right-0 z-20 ${isDesktop ? 'p-1.5' : 'p-2'} text-cyan-500 hover:text-white transition-colors bg-black/50 rounded-full hover:bg-cyan-900/30 ${isMobile ? '-mr-2' : ''}`}
                 >

@@ -11,6 +11,8 @@ interface StackedImageDeckProps {
   link?: string;
   imageLinks?: string[];
   onImageChange?: (imageIndex: number) => void;
+  altLabels?: string[];
+  altFallback?: string;
 }
 
 const StackedImageDeck: React.FC<StackedImageDeckProps> = ({
@@ -19,7 +21,9 @@ const StackedImageDeck: React.FC<StackedImageDeckProps> = ({
   className = '',
   link,
   imageLinks,
-  onImageChange
+  onImageChange,
+  altLabels,
+  altFallback,
 }) => {
   const getImageLink = (imageIndex: number): string | undefined => {
     if (imageLinks && imageLinks[imageIndex]) {
@@ -135,7 +139,7 @@ const StackedImageDeck: React.FC<StackedImageDeckProps> = ({
               >
                 <Image
                   src={images[imageIndex]}
-                  alt={`Work sample ${imageIndex + 1}`}
+                  alt={altLabels?.[imageIndex] ?? `${altFallback ?? 'Work sample'} (${imageIndex + 1})`}
                   fill
                   sizes="(max-width: 768px) 100vw, 400px"
                   className="object-cover"
