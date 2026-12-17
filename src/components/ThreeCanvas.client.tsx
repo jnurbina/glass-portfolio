@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useCallback, Suspense } from 'react';
 import * as THREE from 'three';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { CubeCamera } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { audioEngine } from '@/lib/audio/audio';
@@ -27,7 +27,20 @@ import { getWallConfig } from '@/lib/three/constants';
 import { ViewMode } from '@/lib/view-types';
 import { loadingProgress } from '@/lib/loading-progress';
 
+/** Mounted inside <Suspense>: fires once the scene's assets resolved and a frame rendered. */
+const SceneReady = ({ onReady }: { onReady: () => void }) => {
+    const fired = useRef(false);
+    useFrame(() => {
+        if (!fired.current) {
+            fired.current = true;
+            onReady();
+        }
+    });
+    return null;
+};
+
 interface SceneContentProps {
+    onReady: () => void;
     showLogo: boolean;
     activeView: ViewMode;
     onCloseView: () => void;
@@ -40,7 +53,7 @@ interface SceneContentProps {
     reflectionQuality: number;
 }
 
-const SceneContent = ({ showLogo, activeView, onCloseView, onNavigate, subscribeToHit, onParticleHit, particleCount, mouseRef, motionRef, reflectionQuality }: SceneContentProps) => {
+const SceneContent = ({ onReady, showLogo, activeView, onCloseView, onNavigate, subscribeToHit, onParticleHit, particleCount, mouseRef, motionRef, reflectionQuality }: SceneContentProps) => {
     const { viewport, size } = useThree();
     const wallConfig = getWallConfig(viewport.width, viewport.height);
     const isMobile = size.width < 768;
@@ -50,6 +63,7 @@ const SceneContent = ({ showLogo, activeView, onCloseView, onNavigate, subscribe
 
     return (
         <Suspense fallback={null}>
+            <SceneReady onReady={onReady} />
             {/* Hide main scene lighting in hinges mode - hinges provides its own */}
             {!isHingesMode && (
                 <>
@@ -130,27 +144,21 @@ export default function ThreeCanvas({ onLoaded, showLogo, activeView, onCloseVie
     }, []);
 
     useEffect(() => {
-        const loadAssets = async () => {
-             loadingProgress.begin('init', 'Initializing engine');
-             loadingProgress.complete('init');
-             loadingProgress.begin('renderer', 'Preparing 3D renderer');
-             loadingProgress.complete('renderer');
-             loadingProgress.begin('scene', 'Building scene geometry');
-             loadingProgress.complete('scene');
-             loadingProgress.begin('shaders', 'Compiling shaders');
-             loadingProgress.complete('shaders');
-             await audioEngine.load();
-             loadingProgress.begin('finalize', 'Finalizing');
-             loadingProgress.complete('finalize');
-             loadingProgress.finish();
-             onLoaded();
-             audioEngine.play('background', true);
-        };
-        loadAssets();
+        loadingProgress.begin('init', 'Initializing engine');
+        loadingProgress.complete('init');
+        loadingProgress.begin('renderer', 'Preparing 3D renderer');
         return () => {
           audioEngine.fadeOut('background');
         };
-      }, [onLoaded]);
+    }, []);
+
+    const handleSceneReady = useCallback(() => {
+        loadingProgress.complete('renderer');
+        loadingProgress.finish();
+        onLoaded();
+        // Returning visitors who turned sound on before: resume it.
+        if (!audioEngine.getIsMuted()) void audioEngine.enable();
+    }, [onLoaded]);
 
     const onParticleHit = useCallback((position: THREE.Vector3) => {
         hitListeners.forEach(listener => listener(position));
@@ -193,6 +201,7 @@ export default function ThreeCanvas({ onLoaded, showLogo, activeView, onCloseVie
             }}>
                 <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 25], fov: 75 }} frameloop="always" style={{ pointerEvents: 'auto' }}>
                     <SceneContent
+                        onReady={handleSceneReady}
                         showLogo={showLogo}
                         activeView={activeView}
                         onCloseView={onCloseView}
