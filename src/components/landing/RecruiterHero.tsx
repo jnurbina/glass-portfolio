@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { person, contact } from '@/content/site';
 import { EnterExperienceButton } from './ImmersiveGate';
-import { HeroMark, HeroParallax } from './HeroMotion';
+import { HeroParallax } from './HeroMotion';
+import LaughingManMark from './LaughingManMark';
 import s from './hero.module.css';
 
 const profiles = [
@@ -16,9 +17,24 @@ export default function RecruiterHero() {
     <main id="hero" className={s.hero}>
       <HeroParallax targetId="hero" />
 
-      <div className={s.markLayer}>
-        <div className={s.markGlow} aria-hidden="true" />
-        <HeroMark />
+      {/* Environment: everything here is decoration, layered far to near. */}
+      <div className={s.scene} aria-hidden="true">
+        <div className={s.sky} />
+        <div className={s.stars} />
+        <div className={s.far}>
+          <div className={s.halo} />
+          <div className={s.emblem}>
+            <LaughingManMark intro faceSpin={false} decorative pathId="heroRing" className={s.emblemSvg} />
+          </div>
+        </div>
+        <div className={s.horizonHaze} />
+        <div className={s.floor}>
+          <div className={s.grid} />
+        </div>
+        <div className={s.spill} />
+        <div className={s.fog} />
+        <div className={s.vignette} />
+        <div className={s.grain} />
       </div>
 
       <div className={s.copy}>
