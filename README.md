@@ -1,29 +1,19 @@
-# Personal Portfolio & Link Hub
+# onejas.one
 
-This project serves as a central one-pager platform, inspired by the Linktree layout, to consolidate links to my social media profiles and showcase my endeavors in:
+Portfolio of Jason Urbina — Senior Software Engineer, Front-End & UI Architecture.
 
-*   Software Development
-*   Audio Engineering
-*   DJing
+Next.js (App Router) + React Three Fiber. Immersive 3D experience with a fast,
+server-rendered recruiter path and a lightweight `/quick` view.
 
-It's built using [Next.js](https://nextjs.org) and [Tailwind CSS](https://tailwindcss.com/).
-
-## Getting Started
-
-To run the development server locally:
+## Develop
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Content
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font).
+Identity and contact details live in `src/content/site.ts`. Experience lives in
+`src/lib/experience-data.ts`. Everything (hero, `/quick`, 3D panes, metadata,
+JSON-LD) reads from these, so edit them there.

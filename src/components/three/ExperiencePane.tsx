@@ -147,8 +147,7 @@ const ExperiencePane = ({ onClose }: PaneProps) => {
 
                             {/* Text Section - Flex-1 with internal scroll */}
                             <div className={`flex-1 flex flex-col min-h-0 ${isDesktop ? 'p-2' : isMobile ? 'p-3' : 'p-3 lg:p-6'} overflow-y-auto custom-scrollbar`}>
-                                <h3 className={`${isDesktop ? 'text-sm' : isMobile ? 'text-base' : 'text-lg lg:text-2xl'} font-bold text-cyan-400 leading-tight`}>{currentItem.title}</h3>
-                                <h4 className={`${isDesktop ? 'text-[10px] mb-1' : isMobile ? 'text-[10px]' : 'text-xs lg:text-sm'} text-white/70 ${isDesktop ? '' : 'mb-2 lg:mb-4'} font-mono`}>{currentItem.role}</h4>
+                                <h3 className={`${isDesktop ? 'text-sm' : isMobile ? 'text-base' : 'text-lg lg:text-2xl'} font-bold text-cyan-400 leading-tight ${isDesktop ? 'mb-1' : 'mb-2 lg:mb-4'}`}>{currentItem.title}</h3>
                                 <ul className={`${isDesktop ? 'space-y-0.5' : 'space-y-1 lg:space-y-2'}`}>
                                     {currentItem.highlights.map((highlight, idx) => (
                                         <li key={idx} className={`flex items-start ${isDesktop ? 'gap-1.5' : 'gap-2'} text-white/90 ${isDesktop ? 'text-[11px]' : isMobile ? 'text-[11px]' : 'text-xs lg:text-sm'} leading-relaxed`}>

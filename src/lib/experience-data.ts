@@ -1,7 +1,6 @@
 export interface ExperienceItem {
   id: string;
   title: string;
-  role: string;
   company: string;
   period: string;
   images?: string[];
@@ -16,7 +15,6 @@ export const experienceData: ExperienceItem[] = [
   {
     id: 'techinsf',
     title: 'IS Division Manager / Senior Software Engineer',
-    role: 'IS Division Manager / Senior Software Engineer',
     company: 'Tech In SF',
     period: 'Jan 2023 - Present',
     images: [
@@ -59,7 +57,6 @@ export const experienceData: ExperienceItem[] = [
   {
     id: 'samsung',
     title: 'Prototyping Engineer',
-    role: 'Prototyping Engineer',
     company: 'Samsung Research America',
     period: 'Jun 2020 - Jan 2023',
     images: [
@@ -79,7 +76,6 @@ export const experienceData: ExperienceItem[] = [
   {
     id: 'williams-sonoma',
     title: 'Principal Front-End Developer',
-    role: 'Principal Front-End Developer',
     company: 'Williams Sonoma',
     period: 'Dec 2018 - Jul 2019',
     images: [
@@ -96,7 +92,6 @@ export const experienceData: ExperienceItem[] = [
   {
     id: 'apple',
     title: 'Publishing Developer',
-    role: 'Publishing Developer',
     company: 'Apple',
     period: 'Jun 2015 - Dec 2015',
     images: [

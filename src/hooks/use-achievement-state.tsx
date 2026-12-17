@@ -24,7 +24,7 @@ export const achievements: Achievement[] = [
   },
   {
     id: 'stalker',
-    title: 'Stalker',
+    title: 'Nice to Meet You',
     description: 'Read the bio.',
   },
   {

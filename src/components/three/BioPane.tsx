@@ -7,6 +7,7 @@ import { categories } from '@/lib/interact-data';
 import { FaCode, FaEnvelope } from 'react-icons/fa';
 import { useAchievementState } from '@/hooks/use-achievement-state';
 import { useResponsivePane } from '@/hooks/use-responsive-pane';
+import { person, bio } from '@/content/site';
 
 interface PaneProps {
   onClose: () => void;
@@ -42,16 +43,17 @@ const BioPane = ({ onClose }: PaneProps) => {
             <div className="w-full md:w-1/3 flex flex-col items-center justify-start pt-4 md:pt-8">
                 <div className={`${isMobile ? 'w-32 h-32' : 'w-48 h-48'} rounded-full border-4 border-cyan-500/30 overflow-hidden mb-6 shadow-[0_0_20px_rgba(6,182,212,0.5)] relative`}>
                     <Image
-                      src="https://bizi8uwyyyejujyu.public.blob.vercel-storage.com/portfolio/profile.jfif"
-                      alt="Profile"
+                      src={person.avatarUrl}
+                      alt={`Portrait of ${person.name}`}
                       fill
                       sizes="(max-width: 768px) 128px, 192px"
                       className="object-cover"
                       priority
                     />
                 </div>
-                <h2 className="text-2xl font-bold text-cyan-400 mb-2 text-center">Jason Urbina</h2>
-                <h3 className="text-lg text-white/60 font-mono mb-2 md:mb-6 text-center">Creative Technologist</h3>
+                <h2 className="text-2xl font-bold text-cyan-400 mb-2 text-center">{person.name}</h2>
+                <h3 className="text-lg text-white/60 font-mono mb-1 text-center">{person.shortTitle}</h3>
+                <p className="text-sm text-white/50 font-mono text-center mb-4">Front-End &amp; UI Architecture</p>
             </div>
 
             {/* Right Column: Content */}
@@ -59,12 +61,9 @@ const BioPane = ({ onClose }: PaneProps) => {
                  <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6 text-cyan-400 tracking-widest text-center md:text-left">[ BIO ]</h2>
                  
                  <div className="space-y-4 text-white/80 leading-relaxed text-base md:text-lg mb-8">
-                    <p>
-                        I am a software engineer with a passion for creative coding, audio synthesis, and interactive 3D experiences.
-                    </p>
-                    <p>
-                        Bridging the gap between artistic expression and technical implementation, I build immersive web applications that push the boundaries of the browser.
-                    </p>
+                    {bio.paragraphs.map((para) => (
+                        <p key={para.slice(0, 24)}>{para}</p>
+                    ))}
                  </div>
 
                  <div className="space-y-6">
