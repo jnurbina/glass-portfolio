@@ -1,0 +1,226 @@
+/* Shares tokens with components/landing/hero.module.css (.hero sets them). */
+
+.page {
+  min-height: 100vh;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--cyan);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.header,
+.main {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.5rem, 6vw, 3rem);
+}
+
+.header {
+  padding-top: clamp(3rem, 9vw, 6rem);
+  padding-bottom: clamp(3rem, 7vw, 4.5rem);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-shoulders), Impact, sans-serif;
+  font-weight: 850;
+  font-size: clamp(3.75rem, 11vw, 6.5rem);
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.location {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+  color: var(--fog);
+}
+
+.enterLink {
+  display: inline-block;
+  margin-top: 2.5rem;
+  text-decoration: none;
+}
+
+.main {
+  padding-bottom: 6rem;
+}
+
+.section {
+  padding-top: 3.5rem;
+  margin-top: 3.5rem;
+  border-top: 1px solid rgba(131, 150, 173, 0.22);
+}
+.section:first-child {
+  margin-top: 0;
+}
+
+.h2 {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-shoulders), Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--paper);
+}
+
+.prose {
+  max-width: 62ch;
+  font-size: 1.075rem;
+  line-height: 1.7;
+  color: #c3cfda;
+}
+.prose p + p {
+  margin-top: 1em;
+}
+
+.textLink {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.textLink:hover {
+  color: var(--paper);
+}
+.textLink:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+/* Experience is a real sequence, so it gets a timeline rule. */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.role {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 0 2rem;
+  padding: 0 0 2.75rem;
+  position: relative;
+}
+.role::before {
+  content: '';
+  position: absolute;
+  left: calc(9.5rem + 0.95rem);
+  top: 0.45rem;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 222, 254, 0.25);
+}
+.role::after {
+  content: '';
+  position: absolute;
+  left: calc(9.5rem + 0.95rem - 4px);
+  top: 0.45rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.role:last-child::before {
+  display: none;
+}
+.role > div {
+  padding-left: 1rem;
+}
+.period {
+  margin: 0;
+  padding-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--fog);
+  text-align: right;
+}
+.company {
+  margin: 0.2rem 0 0;
+  color: var(--cyan);
+  font-weight: 600;
+}
+.highlights {
+  list-style: disc;
+  margin: 0.9rem 0 0;
+  padding-left: 1.1rem;
+  max-width: 62ch;
+  line-height: 1.6;
+  color: #c3cfda;
+}
+.highlights li + li {
+  margin-top: 0.45rem;
+}
+.highlights li::marker {
+  color: rgba(0, 222, 254, 0.6);
+}
+
+@media (max-width: 640px) {
+  .role {
+    grid-template-columns: 1fr;
+    padding-left: 1.5rem;
+  }
+  .role::before {
+    left: 0.25rem;
+  }
+  .role::after {
+    left: calc(0.25rem - 4px);
+  }
+  .role > div {
+    padding-left: 0;
+  }
+  .period {
+    text-align: left;
+    margin-bottom: 0.35rem;
+  }
+}
+
+/* Case studies */
+.cases {
+  display: grid;
+  gap: 3rem;
+}
+.meta {
+  margin: 0.3rem 0 0;
+  color: var(--fog);
+}
+.caseFacts {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.6rem 1.5rem;
+  margin: 1.25rem 0 1rem;
+  line-height: 1.6;
+}
+.caseFacts dt {
+  color: var(--fog);
+  font-weight: 600;
+}
+.caseFacts dd {
+  margin: 0;
+  color: #c3cfda;
+}
+@media (max-width: 640px) {
+  .caseFacts {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+  .caseFacts dd {
+    margin-bottom: 0.75rem;
+  }
+}

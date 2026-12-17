@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { loadingProgress, LoadingState } from '@/lib/loading-progress';
 import LaughingManMark from './landing/LaughingManMark';
-import { LAUGHING_MAN_QUOTES } from '@/lib/quotes';
 
 interface LaughingManProps {
   loading: boolean;
@@ -13,7 +12,6 @@ interface LaughingManProps {
 }
 
 const LaughingMan: React.FC<LaughingManProps> = ({ loading, onLoadComplete, autoEnter = false }) => {
-  const [quote, setQuote] = useState('');
   const [waitingForClick, setWaitingForClick] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [progress, setProgress] = useState<LoadingState>({
@@ -23,12 +21,6 @@ const LaughingMan: React.FC<LaughingManProps> = ({ loading, onLoadComplete, auto
     complete: false,
   });
 
-  const quotes = LAUGHING_MAN_QUOTES;
-
-  useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * quotes.length);
-    setQuote(quotes[randomIndex]);
-  }, [quotes]);
 
   // Subscribe to loading progress
   useEffect(() => {
@@ -99,7 +91,7 @@ const LaughingMan: React.FC<LaughingManProps> = ({ loading, onLoadComplete, auto
     >
       {/* SVG spinner — centered, capped so progress bar always shows */}
       <div style={{ flex: '0 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', maxHeight: 'calc(100vh - 160px)', overflow: 'hidden' }}>
-        <LaughingManMark quote={quote} style={{ width: 'min(80vw, 500px)', height: 'min(80vw, 500px)' }} />
+        <LaughingManMark style={{ width: 'min(64vw, 380px)', height: 'min(64vw, 380px)' }} />
 
       </div>
 

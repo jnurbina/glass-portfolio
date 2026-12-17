@@ -1,77 +1,159 @@
-import React from 'react';
+"use client";
+
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import QUOTES from '@/content/laughing-man-quotes.json';
 
 /**
- * Laughing Man ring mark. Server-safe (no hooks) so the landing page can render it
- * as static HTML. The quote is fitted to the ring so long quotes never overlap.
+ * The Laughing Man (Ghost in the Shell: SAC) mark: a face inside a ring of text
+ * that rotates around it.
+ *
+ * Ring sizing: the sentence must always read in full, exactly once around the
+ * ring. We measure the rendered sentence (plus a separator) at a fixed type size
+ * and solve for the ring radius: r = length / (2π · fill). The face scales with
+ * the ring (the head fits inside the inner band) so the logo keeps its proportions, and the viewBox is fitted to the
+ * result, so the mark always fills its box. Very short sentences hit a minimum
+ * radius and get larger type (then extra tracking); very long ones hit a
+ * maximum and the type shrinks. `textLength` pins the final run to the circumference, so the text can
+ * never overlap or clip, even before fonts finish loading.
  */
 
-const RADIUS = 208;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS; // ~1307 SVG units
-const FILL = 0.88; // share of the ring the quote occupies; the rest is breathing room
-const ADVANCE_EM = 0.8; // monospace advance (0.6em) + room for tracking
+const CX = 512;
+const CY = 512;
+// Face artwork is centred on (512, 512): the head reads as a ~185-unit circle, and
+// the ear/brim reach ~212 units out (measured with getBBox).
+const HEAD_R = 185;
+const FACE_REACH = 212;
+const FONT = 46; // ring type size, SVG units
+const TRACK_EM = 0.08;
+const FILL = 0.995; // share of the circumference the sentence occupies
+const MIN_R = 190;
+const MAX_R = 360;
+const SEPARATOR = '  \u2022  ';
+const RING_FONT = "var(--font-shoulders), 'Arial Narrow', Impact, sans-serif";
 
-export function fitQuote(quote: string) {
-  const n = Math.max(quote.length, 1);
-  const target = CIRCUMFERENCE * FILL;
-  const fontSize = Math.max(28, Math.min(48, target / (n * ADVANCE_EM)));
-  // Short quotes keep natural tracking instead of being stretched round the whole ring.
-  const textLength = Math.min(target, n * fontSize * 0.78);
-  return { fontSize, textLength };
+export function solveRing(runLength: number) {
+  const needed = runLength / (2 * Math.PI * FILL);
+  const r = Math.min(MAX_R, Math.max(MIN_R, needed));
+  // Too long for the largest ring: shrink the type. Too short for the smallest:
+  // grow the type (up to 1.4x) before letting tracking open up.
+  const fontSize = FONT * Math.min(1.4, r / needed);
+  return { r, fontSize, textLength: 2 * Math.PI * r * FILL };
 }
 
-interface Props {
-  quote: string;
+// Pre-measurement guess for SSR: condensed caps average ~0.5em, plus tracking.
+const estimateRun = (s: string) => s.length * FONT * (0.5 + TRACK_EM);
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+export interface LaughingManMarkProps {
+  /** Fixed sentence. Omit to pick a random one from laughing-man-quotes.json. */
+  quote?: string;
   className?: string;
   style?: React.CSSProperties;
-  /** id must be unique per page when more than one mark renders */
+  /** Unique per page when more than one mark renders. */
   pathId?: string;
-  /** Crop the viewBox to the ring (for inline use) instead of the loader's padded square. */
-  cropped?: boolean;
+  /** Play the draw-in sequence on mount. */
+  intro?: boolean;
+  /** Counter-rotate the face (the original loader motion). */
+  faceSpin?: boolean;
 }
 
-export default function LaughingManMark({ quote, className, style, pathId = 'textCirclePath', cropped = false }: Props) {
-  const { fontSize, textLength } = fitQuote(quote);
+export default function LaughingManMark({
+  quote,
+  className,
+  style,
+  pathId = 'lmRingPath',
+  intro = false,
+  faceSpin = true,
+}: LaughingManMarkProps) {
+  const [sentence, setSentence] = useState(quote ?? QUOTES[0]);
+  useEffect(() => {
+    if (!quote) setSentence(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
+  }, [quote]);
+
+  const run = sentence + SEPARATOR;
+  const [measured, setMeasured] = useState<number | null>(null);
+  const measureRef = useRef<SVGTextElement>(null);
+
+  useIsoLayoutEffect(() => {
+    let cancelled = false;
+    const measure = () => {
+      const el = measureRef.current;
+      if (!el || cancelled) return;
+      const len = el.getComputedTextLength();
+      if (len > 0) setMeasured(len);
+    };
+    measure();
+    // Re-measure once the display face has loaded.
+    document.fonts?.ready.then(measure);
+    return () => { cancelled = true; };
+  }, [run]);
+
+  const { r, fontSize, textLength } = useMemo(
+    () => solveRing(measured ?? estimateRun(run)),
+    [measured, run],
+  );
+
+  const band = fontSize * 0.72;
+  const rOuter = r + band + 10;
+  const rInner = r - band;
+  // The head sits just inside the inner ring; the ear/brim break over it, as in the original emblem.
+  const scale = (rInner - 6) / HEAD_R;
+  const half = Math.max(rOuter + 12, FACE_REACH * scale + 12);
+  const viewBox = `${CX - half} ${CY - half} ${half * 2} ${half * 2}`;
+  const ringPath = `M ${CX - r}, ${CY} a ${r},${r} 0 1,1 ${r * 2},0 a ${r},${r} 0 1,1 ${-r * 2},0`;
+
   return (
-    <svg viewBox={cropped ? '252 252 520 520' : '0 0 1024 1024'} className={className} style={style} aria-hidden="true" focusable="false">
+    <svg
+      viewBox={viewBox}
+      className={['lm-mark', intro ? 'lm-intro' : '', className].filter(Boolean).join(' ')}
+      style={style}
+      role="img"
+      aria-label={`Laughing Man emblem. The ring reads: ${sentence}`}
+    >
       <defs>
-        <path
-          id={pathId}
-          d="M 512, 512 m -208, 0 a 208,208 0 1,1 416,0 a 208,208 0 1,1 -416,0"
-          fill="none"
-        />
+        <path id={pathId} d={ringPath} fill="none" />
       </defs>
 
-      <circle
-        cx="512" cy="512" r="252"
-        stroke="#00defe"
-        strokeWidth="8"
-        fill="none"
-        className="lm-spin-cw"
-        style={{ transformOrigin: '512px 512px' }}
-      />
+      {/* Hidden measuring run: same face, size and tracking as the ring text. */}
+      <text
+        ref={measureRef}
+        x={-9999}
+        y={-9999}
+        fontSize={FONT}
+        letterSpacing={FONT * TRACK_EM}
+        style={{ fontFamily: RING_FONT, fontWeight: 700, textTransform: 'uppercase' }}
+        aria-hidden="true"
+        visibility="hidden"
+      >
+        {run}
+      </text>
 
-      <g className="lm-spin-cw" style={{ transformOrigin: '512px 512px' }}>
+      <circle className="lm-ring-outer" cx={CX} cy={CY} r={rOuter} pathLength={1} fill="none" stroke="#00defe" strokeWidth={9} />
+      <circle className="lm-ring-inner" cx={CX} cy={CY} r={rInner} pathLength={1} fill="none" stroke="#00defe" strokeWidth={2} strokeOpacity={0.55} />
+
+      <g className="lm-text" style={{ transformOrigin: `${CX}px ${CY}px` }}>
         <text
           fill="#00defe"
           fontSize={fontSize}
-          style={{ textTransform: 'uppercase', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' }}
+          style={{ fontFamily: RING_FONT, fontWeight: 700, textTransform: 'uppercase' }}
+          aria-hidden="true"
         >
-          {/* Centered opposite the path's start point, so the seam sits in the gap */}
           <textPath
             href={`#${pathId}`}
-            startOffset="50%"
-            textAnchor="middle"
-            dominantBaseline="middle"
+            startOffset="0"
+            dominantBaseline="central"
             textLength={textLength}
             lengthAdjust="spacing"
           >
-            {quote}
+            {run}
           </textPath>
         </text>
       </g>
 
-          {/* Center face */}
-          <g className="lm-spin-ccw" style={{ transformOrigin: '512px 512px' }}>
+      <g className={faceSpin ? 'lm-face lm-face-spin' : 'lm-face'} style={{ transformOrigin: `${CX}px ${CY}px` }}>
+        <g transform={`translate(${CX} ${CY}) scale(${scale}) translate(${-CX} ${-CY})`}>
+          <g>
             <path transform="translate(301.5 326.8) scale(0.8)" fill="#00defe" fillRule="evenodd" />
             <path transform="translate(301.5 326.8) scale(0.8)" fill="#00defe" fillRule="evenodd"
               d="M129.24188 212.237h328.785c4.73947 17.09447 1.68332 35.66474.42514 53.20777-4.23938 35.37921-18.87696 69.47809-42.70314 96.07923-9.32381 10.14506-19.92311 19.24211-30.79325 27.69558-31.1972 21.90747-69.46918 33.01043-107.55608 31.22811-16.92917 1.13842-33.63406-1.52451-49.96767-5.74369-13.6697-5.14206-29.46051-9.68717-42.94533-17.81151-13.65954-7.55005-25.15433-17.61793-35.9699-28.89034-28.31383-28.40201-44.5785-67.56895-46.80053-107.42537-.8584-15.43795-.26755-30.907-.28824-46.35878 1.40645-3.22521 27.814-1.981 27.814-1.981z"
@@ -99,6 +181,8 @@ export default function LaughingManMark({ quote, className, style, pathId = 'tex
               d="m61.53248 223.2616 3.6428-2.07167c1.7309-.98437 3.22922-.17011 3.2514 1.82078.0746 6.69461-.38954 16.20311-.21297 21.99331-.12424 11.28706.4704 22.63256-.7576 33.87217-.17728 1.62251-1.67957 3.16587-3.30978 3.12929-3.67405-.0824-7.13453-1.40344-10.81626-3.67189-5.9387-3.77712-8.56799-8.14381-11.07574-12.60786-.65678-1.91728-.61043-4.11997-.91649-6.16987-.66135-8.26776 1.29438-16.58842 5.01272-23.96096 1.50552-2.43564 4.44932-4.51768 6.15828-5.6089 2.85262-2.48303 6.01886-4.38459 9.02364-6.7244z"
             />
           </g>
+        </g>
+      </g>
     </svg>
   );
 }

@@ -138,9 +138,9 @@ function MainViewInner({ autoEnter = false }: { autoEnter?: boolean }) {
 
         <a
           href="/quick"
-          className="fixed top-4 left-4 z-[10000] rounded-md border border-cyan-500/40 bg-black/60 px-3 py-1.5 font-mono text-xs uppercase tracking-widest text-cyan-300 backdrop-blur hover:bg-cyan-500/20 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="fixed top-4 left-5 z-[10000] font-hyper text-sm text-white/60 underline decoration-white/30 underline-offset-[5px] hover:text-white hover:decoration-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
         >
-          Skip intro · Quick view
+          Quick view, no 3D
         </a>
         
         <ThreeCanvasProvider>

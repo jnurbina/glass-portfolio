@@ -92,6 +92,8 @@ export default {
         display: ["Bebas Neue", "sans-serif"],
         sans: ["Manrope", "sans-serif"],
         mono: ["Fira Code", "monospace"],
+        shoulders: ["var(--font-shoulders)", "Impact", "sans-serif"],
+        hyper: ["var(--font-hyper)", "system-ui", "sans-serif"],
       },
   	}
   },
