@@ -297,9 +297,46 @@
     @apply bg-background text-foreground;
   }
 }
-/* Laughing Man ring mark */
-.lm-spin-cw { animation: spin-clockwise 20s linear infinite; }
-.lm-spin-ccw { animation: spin-counter-clockwise 15s linear infinite; }
+/* Laughing Man mark */
+.lm-text { animation: spin-clockwise 26s linear infinite; }
+.lm-face-spin { animation: spin-counter-clockwise 15s linear infinite; }
+
+/* Draw-in: rings stroke on, face resolves, then the sentence starts turning */
+.lm-intro .lm-ring-outer { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lm-draw 1.1s cubic-bezier(.65,0,.35,1) .15s forwards; }
+.lm-intro .lm-ring-inner { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lm-draw 1.1s cubic-bezier(.65,0,.35,1) .35s forwards; }
+.lm-intro .lm-face { opacity: 0; animation: lm-face-in .7s ease-out .55s forwards, spin-counter-clockwise 15s linear 1.25s infinite; }
+.lm-intro .lm-face:not(.lm-face-spin) { animation: lm-face-in .7s ease-out .55s forwards; }
+.lm-intro .lm-text { opacity: 0; animation: lm-fade .8s ease-out .9s forwards, spin-clockwise 26s linear .9s infinite; }
+
+@keyframes lm-draw { to { stroke-dashoffset: 0; } }
+@keyframes lm-fade { to { opacity: 1; } }
+@keyframes lm-face-in { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .lm-spin-cw, .lm-spin-ccw { animation: none; }
+  .lm-text, .lm-face-spin,
+  .lm-intro .lm-text, .lm-intro .lm-face { animation: none; opacity: 1; }
+  .lm-intro .lm-ring-outer, .lm-intro .lm-ring-inner { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Hero emblem button (see components/landing/HeroMotion.tsx) */
+.hero-mark-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.hero-mark-button:focus-visible {
+  outline: 2px solid #00defe;
+  outline-offset: 10px;
+}
+.hero-mark-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hero-mark-button { position: relative; z-index: 1; }

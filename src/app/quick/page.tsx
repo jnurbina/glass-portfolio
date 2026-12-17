@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FaFilePdf, FaEnvelope, FaLinkedin, FaGithub, FaArrowRight } from 'react-icons/fa';
 import { person, contact, bio } from '@/content/site';
 import { experienceData } from '@/lib/experience-data';
 import { caseStudies } from '@/content/case-studies';
+import h from '@/components/landing/hero.module.css';
+import s from './quick.module.css';
 
 export const metadata: Metadata = {
   title: `Quick view — ${person.name}, ${person.shortTitle}`,
@@ -11,53 +12,49 @@ export const metadata: Metadata = {
   alternates: { canonical: '/quick' },
 };
 
-const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300';
-
-const links = [
-  { label: 'Resume (PDF)', href: contact.resume, icon: FaFilePdf },
-  { label: person.email, href: contact.email, icon: FaEnvelope },
-  { label: 'LinkedIn', href: contact.linkedin, icon: FaLinkedin },
-  { label: 'GitHub', href: contact.github, icon: FaGithub },
+const profiles = [
+  { label: 'Email', handle: person.email, href: contact.email },
+  { label: 'LinkedIn', handle: 'in/jason-urbina', href: contact.linkedin, external: true },
+  { label: 'GitHub', handle: 'jnurbina', href: contact.github, external: true },
 ];
 
 /** Lightweight, fully server-rendered version of the portfolio. No WebGL, no audio. */
 export default function QuickView() {
   return (
-    <div className="min-h-screen bg-[#050a19] text-white/85">
-      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-cyan-300 focus:px-3 focus:py-2 focus:text-[#050a19]">
-        Skip to content
-      </a>
+    <div className={`${h.hero} ${h.static} ${s.page}`}>
+      <a href="#content" className={s.skip}>Skip to content</a>
 
-      <header className="border-b border-white/10">
-        <div className="mx-auto max-w-3xl px-6 py-12">
-          <h1 className="text-4xl font-bold tracking-tight text-white md:text-5xl">{person.name}</h1>
-          <p className="mt-3 text-lg text-cyan-300 md:text-xl">{person.title}</p>
-          <p className="mt-4 text-base leading-relaxed text-white/70">{person.pitch}</p>
-          <p className="mt-2 text-sm text-white/50">{person.location}</p>
-          <ul className="mt-6 flex flex-wrap gap-3">
-            {links.map(({ label, href, icon: Icon }) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className={`inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm hover:border-cyan-300/70 hover:bg-cyan-300/10 ${focusRing}`}
-                >
-                  <Icon aria-hidden="true" className="text-cyan-300" /> {label}
+      <header className={s.header}>
+        <h1 className={s.name}>{person.name}</h1>
+        <p className={h.role}>{person.title}</p>
+        <p className={h.pitch}>{person.pitch}</p>
+        <p className={s.location}>{person.location}</p>
+
+        <div className={h.actions}>
+          <a className={h.primary} href={contact.resume} download="Jason-Urbina-Resume.pdf">
+            Download résumé <span className={h.fileType}>PDF</span>
+          </a>
+          <ul className={h.profiles} aria-label="Contact">
+            {profiles.map((p) => (
+              <li key={p.label}>
+                <a href={p.href} {...(p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={h.profile}>
+                  <span className={h.profileLabel}>{p.label}</span>
+                  <span className={h.profileHandle}>{p.handle}</span>
                 </a>
               </li>
             ))}
           </ul>
-          <Link href="/?enter" className={`mt-6 inline-flex items-center gap-2 font-mono text-sm uppercase tracking-widest text-cyan-300 hover:text-white ${focusRing}`}>
-            Enter the 3D experience <FaArrowRight aria-hidden="true" />
-          </Link>
         </div>
+
+        <Link href="/?enter" className={`${h.enter} ${s.enterLink}`}>
+          Enter the 3D portfolio
+        </Link>
       </header>
 
-      <main id="content" className="mx-auto max-w-3xl space-y-16 px-6 py-12">
-        <section aria-labelledby="about">
-          <h2 id="about" className="mb-4 font-mono text-sm uppercase tracking-[0.3em] text-cyan-300">About</h2>
-          <div className="space-y-4 leading-relaxed">
+      <main id="content" className={s.main}>
+        <section aria-labelledby="about" className={s.section}>
+          <h2 id="about" className={s.h2}>About</h2>
+          <div className={s.prose}>
             {bio.paragraphs.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
             ))}
@@ -65,22 +62,22 @@ export default function QuickView() {
         </section>
 
         {caseStudies.length > 0 && (
-          <section aria-labelledby="work">
-            <h2 id="work" className="mb-6 font-mono text-sm uppercase tracking-[0.3em] text-cyan-300">Selected work</h2>
-            <div className="space-y-8">
+          <section aria-labelledby="work" className={s.section}>
+            <h2 id="work" className={s.h2}>Selected work</h2>
+            <div className={s.cases}>
               {caseStudies.map((cs) => (
-                <article key={cs.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
-                  <h3 className="text-xl font-semibold text-white">{cs.title}</h3>
-                  <p className="mt-1 text-sm text-white/50">{cs.context}</p>
-                  <dl className="mt-4 space-y-3 text-sm leading-relaxed">
-                    <div><dt className="font-semibold text-white">Problem</dt><dd>{cs.problem}</dd></div>
-                    <div><dt className="font-semibold text-white">My role</dt><dd>{cs.role}</dd></div>
-                    <div><dt className="font-semibold text-white">Stack</dt><dd>{cs.stack.join(' · ')}</dd></div>
-                    <div><dt className="font-semibold text-white">Outcome</dt><dd>{cs.outcome}</dd></div>
+                <article key={cs.id} className={s.case}>
+                  <h3 className={s.h3}>{cs.title}</h3>
+                  <p className={s.meta}>{cs.context}</p>
+                  <dl className={s.caseFacts}>
+                    <dt>Problem</dt><dd>{cs.problem}</dd>
+                    <dt>My role</dt><dd>{cs.role}</dd>
+                    <dt>Stack</dt><dd>{cs.stack.join(', ')}</dd>
+                    <dt>Outcome</dt><dd>{cs.outcome}</dd>
                   </dl>
                   {cs.link && (
-                    <a href={cs.link.href} target="_blank" rel="noopener noreferrer" className={`mt-4 inline-flex items-center gap-2 text-sm text-cyan-300 hover:text-white ${focusRing}`}>
-                      {cs.link.label} <FaArrowRight aria-hidden="true" />
+                    <a href={cs.link.href} target="_blank" rel="noopener noreferrer" className={s.textLink}>
+                      {cs.link.label}
                     </a>
                   )}
                 </article>
@@ -89,30 +86,31 @@ export default function QuickView() {
           </section>
         )}
 
-        <section aria-labelledby="experience">
-          <h2 id="experience" className="mb-6 font-mono text-sm uppercase tracking-[0.3em] text-cyan-300">Experience</h2>
-          <ol className="space-y-8">
+        <section aria-labelledby="experience" className={s.section}>
+          <h2 id="experience" className={s.h2}>Experience</h2>
+          <ol className={s.timeline}>
             {experienceData.map((job) => (
-              <li key={job.id}>
-                <h3 className="text-lg font-semibold text-white">
-                  {job.title} <span className="text-white/50">· {job.company}</span>
-                </h3>
-                <p className="text-sm text-cyan-300/80">{job.period}</p>
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 leading-relaxed">
-                  {job.highlights.map((h) => (
-                    <li key={h.slice(0, 32)}>{h}</li>
-                  ))}
-                </ul>
+              <li key={job.id} className={s.role}>
+                <p className={s.period}>{job.period}</p>
+                <div>
+                  <h3 className={s.h3}>{job.title}</h3>
+                  <p className={s.company}>{job.company}</p>
+                  <ul className={s.highlights}>
+                    {job.highlights.map((hl) => (
+                      <li key={hl.slice(0, 32)}>{hl}</li>
+                    ))}
+                  </ul>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
-        <section aria-labelledby="contact" className="border-t border-white/10 pt-10">
-          <h2 id="contact" className="mb-3 font-mono text-sm uppercase tracking-[0.3em] text-cyan-300">Contact</h2>
-          <p>
-            Best way to reach me:{' '}
-            <a href={contact.email} className={`text-cyan-300 underline underline-offset-4 hover:text-white ${focusRing}`}>{person.email}</a>
+        <section aria-labelledby="contact" className={s.section}>
+          <h2 id="contact" className={s.h2}>Contact</h2>
+          <p className={s.prose}>
+            The best way to reach me is email:{' '}
+            <a href={contact.email} className={s.textLink}>{person.email}</a>
           </p>
         </section>
       </main>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/inter';
 import './globals.css';
+import { shoulders, hyper } from './fonts';
 import { SITE_URL, person, contact } from '@/content/site';
 
 const title = `${person.name} — ${person.shortTitle}`;
@@ -68,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${shoulders.variable} ${hyper.variable}`}>
       <body style={{ fontFamily: "'Inter Variable', system-ui, sans-serif" }}>
         <script
           type="application/ld+json"
