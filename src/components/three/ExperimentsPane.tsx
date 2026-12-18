@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { experimentsData } from '@/lib/experiments-data';
+import { caseStudies } from '@/content/case-studies';
 import { FaExternalLinkAlt, FaPlay } from 'react-icons/fa';
 import { audioEngine } from '@/lib/audio/audio';
 import { useAchievementState } from '@/hooks/use-achievement-state';
@@ -62,9 +63,40 @@ const ExperimentsPane = ({ onClose, onNavigate }: PaneProps) => {
       <Html transform position={[0, 0, 0]} distanceFactor={distanceFactor} zIndexRange={[100, 0]} style={style}>
          <div className={`w-full h-full bg-black/90 text-white relative rounded-xl border border-cyan-500/50 backdrop-blur-md flex flex-col ${isMobile ? 'p-4' : 'p-6 max-w-4xl mx-auto'}`}>
             <button onClick={onClose} aria-label="Close Pane" className="absolute top-4 right-4 text-cyan-500 hover:text-white text-xl font-bold z-50">[ X ]</button>
-            <h2 className="text-xl md:text-2xl font-bold mb-4 md:mb-6 text-cyan-400 tracking-widest text-center">[ EXPERIMENTS ]</h2>
-            
-            <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'} gap-4 overflow-y-auto pr-2 custom-scrollbar`}>
+            <h2 className="text-xl md:text-2xl font-bold mb-4 md:mb-6 text-cyan-400 tracking-widest text-center">[ WORK &amp; EXPERIMENTS ]</h2>
+
+            <div className="overflow-y-auto pr-2 custom-scrollbar">
+            <h3 className="font-shoulders text-2xl md:text-3xl font-extrabold uppercase text-white mb-3">Case studies</h3>
+            <div className="space-y-4 mb-8">
+                {caseStudies.map((cs) => (
+                    <article key={cs.id} className="bg-white/5 border border-white/10 rounded-lg p-4 md:p-6">
+                        <h4 className="text-lg md:text-xl font-bold text-white">{cs.title}</h4>
+                        <p className="text-cyan-300/80 text-sm mt-1">{cs.context}</p>
+                        <dl className="mt-3 grid grid-cols-1 md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm md:text-base text-white/75">
+                            <dt className="text-white/50 font-semibold">Problem</dt><dd>{cs.problem}</dd>
+                            <dt className="text-white/50 font-semibold">My role</dt><dd>{cs.role}</dd>
+                            <dt className="text-white/50 font-semibold">Stack</dt><dd>{cs.stack.join(', ')}</dd>
+                            <dt className="text-white/50 font-semibold">Outcome</dt><dd className="text-white">{cs.outcome}</dd>
+                        </dl>
+                        {cs.images && cs.images.length > 0 && (
+                            <div className="mt-4 grid grid-cols-3 gap-2">
+                                {cs.images.map((img) => (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img key={img.src} src={img.src} alt={img.alt} loading="lazy" className="w-full aspect-[16/10] object-cover object-left-top border border-white/15" />
+                                ))}
+                            </div>
+                        )}
+                        {cs.link && cs.link.href.startsWith('http') && (
+                            <a href={cs.link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-4 text-cyan-300 hover:text-white underline underline-offset-4 text-sm">
+                                {cs.link.label} <FaExternalLinkAlt size={11} aria-hidden="true" />
+                            </a>
+                        )}
+                    </article>
+                ))}
+            </div>
+
+            <h3 className="font-shoulders text-2xl md:text-3xl font-extrabold uppercase text-white mb-3">Playground</h3>
+            <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'} gap-4`}>
                 {experimentsData.map((item) => (
                     <div key={item.id} className="bg-white/5 border border-white/10 rounded-lg p-4 md:p-6 hover:bg-white/10 transition-all hover:border-cyan-500/50 group flex flex-col">
                         <div className="flex justify-between items-start mb-2 md:mb-4">
@@ -92,6 +124,7 @@ const ExperimentsPane = ({ onClose, onNavigate }: PaneProps) => {
                         )}
                     </div>
                 ))}
+            </div>
             </div>
          </div>
       </Html>
