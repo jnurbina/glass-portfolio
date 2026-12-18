@@ -13,8 +13,7 @@ export const person = {
     'I build fast, accessible front-ends and design systems, from enterprise React/TypeScript platforms to interactive 3D on the web.',
   location: 'San Francisco, CA',
   avatarUrl: 'https://bizi8uwyyyejujyu.public.blob.vercel-storage.com/portfolio/profile.jfif',
-  // Swap to jason@onejas.one once Porkbun email forwarding is live.
-  email: 'jnurbina@gmail.com',
+  email: 'jason@onejas.one',
 };
 
 export const contact = {

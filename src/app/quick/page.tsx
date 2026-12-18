@@ -75,8 +75,22 @@ export default function QuickView() {
                     <dt>Stack</dt><dd>{cs.stack.join(', ')}</dd>
                     <dt>Outcome</dt><dd>{cs.outcome}</dd>
                   </dl>
+                  {cs.images && cs.images.length > 0 && (
+                    <ul className={s.shots}>
+                      {cs.images.map((img) => (
+                        <li key={img.src}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {cs.link && (
-                    <a href={cs.link.href} target="_blank" rel="noopener noreferrer" className={s.textLink}>
+                    <a
+                      href={cs.link.href}
+                      {...(cs.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className={s.textLink}
+                    >
                       {cs.link.label}
                     </a>
                   )}

@@ -224,3 +224,21 @@
     margin-bottom: 0.75rem;
   }
 }
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.shots img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid rgba(131, 150, 173, 0.25);
+  background: #0b1a33;
+}

@@ -18,7 +18,6 @@ export const experienceData: ExperienceItem[] = [
     company: 'Tech In SF',
     period: 'Jan 2023 - Present',
     images: [
-      'https://bizi8uwyyyejujyu.public.blob.vercel-storage.com/portfolio/tnsf/tnsf-internal-tooling/Screenshot%202026-02-04%20173309.png',
       'https://bizi8uwyyyejujyu.public.blob.vercel-storage.com/portfolio/tnsf/tnsf-internal-tooling/Screenshot%202026-02-04%20173328.png',
       'https://bizi8uwyyyejujyu.public.blob.vercel-storage.com/portfolio/tnsf/tnsf-internal-tooling/Screenshot%202026-02-04%20173452.png',
       'https://bizi8uwyyyejujyu.public.blob.vercel-storage.com/portfolio/tnsf/tnsf-internal-tooling/Screenshot%202026-01-27%20193608.png',
@@ -31,14 +30,12 @@ export const experienceData: ExperienceItem[] = [
       'https://techinsf.com',
       'https://techinsf.com',
       'https://techinsf.com',
-      'https://techinsf.com',
       'https://www.tidewatercap.com/',
       'https://www.tidewatercap.com/',
       'https://www.atombeamtech.com/',
       'https://www.arilaw.com/',
     ],
     imageLinkLabels: [
-      'Tech In SF',
       'Tech In SF',
       'Tech In SF',
       'Tech In SF',
