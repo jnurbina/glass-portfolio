@@ -45,10 +45,11 @@ export const experienceData: ExperienceItem[] = [
       'AriLaw',
     ],
     highlights: [
-      "Built and led Tech In SF's first internal engineering team — designing, engineering, and QA.",
-      "Integrated AI tools into dev workflows (prompt chaining, QA bots, internal copilots), cutting project time-to-delivery by 50%.",
-      "Created standardized SOPs and tech stack selection processes aligned with project needs and best practices.",
-      "Developed a Webflow-based design system and templating engine for rapid client site deployment."
+      "Role created for me: hired Tech In SF's first developers and grew it from 2 developers to a team of 8 including me (five in-house, three in the Philippines).",
+      "Architected a cross-division operations portal (React, TypeScript, Node.js, GraphQL, MongoDB) with role-based access and multi-tenancy; about 20 hours of weekly tasks now take under 2.",
+      "Integrated AI into delivery (prompt chaining, QA bots, internal copilots, the MIRA assistant), cutting project time-to-delivery by 50%.",
+      "Built a Webflow design system and templating engine: client scaffolding went from 1 to 3 days to under a couple of hours.",
+      "Doubled as PM: assigned devs by difficulty, capacity and deadline, and ran sprint planning, triage, standups and retros."
     ]
   },
   {
